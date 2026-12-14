@@ -11,7 +11,8 @@ your own machine. Nothing leaves it.
 ## Write-up
 
 A detailed blog post — the build story, the reference-editing path, real example
-outputs, and exact reproduction steps — is in [BLOG.md](BLOG.md).
+outputs, and exact reproduction steps — is in [BLOG.md](BLOG.md), and published
+live at [the site](https://danielkliewer.com/blog/2026-12-14-ideogram-4-6-apple-silicon-mflux-reference-editing).
 
 ## Why this build and not a release
 

@@ -1,0 +1,11 @@
+{
+  "name": "Object swap (whole frame)",
+  "mode": "edit",
+  "prompt": "Replace the object in the reference with a ceramic mug, same scale, same lighting and contact shadow on the surface. Keep everything else in the frame — background, lighting, camera angle, and the rest of the scene — unchanged. There is exactly one mug.",
+  "seed": 11,
+  "steps": 12,
+  "snapback": false,
+  "output_resolution": 1024,
+  "preset": "1:1",
+  "notes": "No mask or auto-mask on this checkpoint path: the whole frame is regenerated, so name what must stay. Snapback off because the subject is changing; if it drifts too far, turn snapback back on and accept more of the original object."
+}

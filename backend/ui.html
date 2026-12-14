@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ideogram Studio — Ideogram 4.6 dev</title>
+<style>
+  :root{
+    --bg:#0b0d10; --panel:#12151a; --panel2:#171b21; --line:#23282f;
+    --fg:#e8eaed; --muted:#8b949e; --accent:#4c9aff; --accent2:#2f6fe0;
+    --ok:#3fb950; --warn:#d29922; --err:#f85149; --radius:10px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:var(--bg); color:var(--fg);
+    font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  header{
+    display:flex;align-items:center;gap:14px;padding:12px 18px;
+    border-bottom:1px solid var(--line);background:var(--panel);
+    position:sticky;top:0;z-index:20;
+  }
+  header h1{font-size:15px;font-weight:600;margin:0;letter-spacing:.2px}
+  header .sub{color:var(--muted);font-size:12px}
+  .pill{font-size:11px;padding:3px 9px;border-radius:20px;border:1px solid var(--line);
+        color:var(--muted);background:var(--panel2);white-space:nowrap}
+  .pill.on{color:var(--ok);border-color:#1f6f2e;background:#0f2417}
+  .pill.busy{color:var(--warn);border-color:#7a5c14;background:#241c09}
+  #layout{display:grid;grid-template-columns:340px 1fr 320px;gap:14px;
+          padding:14px 18px;align-items:start;min-height:calc(100vh - 54px)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+  .card h2{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);
+           margin:0 0 10px;font-weight:600}
+  label{display:block;font-size:11px;color:var(--muted);margin:10px 0 4px;letter-spacing:.3px}
+  textarea,input[type=text],input[type=number],select{
+    width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--fg);
+    border-radius:7px;padding:8px 10px;font:inherit;font-size:13px;outline:none;
+  }
+  textarea:focus,input:focus,select:focus{border-color:var(--accent)}
+  textarea{resize:vertical;min-height:74px;line-height:1.45}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .tab{padding:6px 11px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);
+       color:var(--muted);cursor:pointer;font-size:12px;user-select:none}
+  .tab:hover{color:var(--fg);border-color:#3a424c}
+  .tab.active{background:var(--accent2);border-color:var(--accent);color:#fff}
+  .drop{
+    border:1.5px dashed #2f3640;border-radius:9px;padding:14px;text-align:center;
+    color:var(--muted);font-size:12px;cursor:pointer;transition:.15s;background:var(--panel2);
+  }
+  .drop:hover,.drop.over{border-color:var(--accent);color:var(--fg);background:#131a24}
+  .thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .thumb{position:relative;width:66px;height:66px;border-radius:7px;overflow:hidden;
+         border:1px solid var(--line);background:#000}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb .x{position:absolute;top:2px;right:2px;width:17px;height:17px;border-radius:50%;
+           background:rgba(0,0,0,.75);color:#fff;border:none;cursor:pointer;font-size:11px;
+           line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
+  .thumb .badge{position:absolute;bottom:0;left:0;right:0;font-size:9px;text-align:center;
+                background:rgba(0,0,0,.7);color:#cdd;padding:1px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;
+    padding:10px 12px;border-radius:8px;border:none;font:inherit;font-size:13px;
+    font-weight:600;cursor:pointer;background:var(--accent2);color:#fff;transition:.15s;
+  }
+  .btn:hover:not(:disabled){background:#3b7de8}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--fg);font-weight:500}
+  .btn.ghost:hover:not(:disabled){background:#1c2128}
+  .btn.sm{width:auto;padding:5px 10px;font-size:11px;font-weight:500}
+  .progress{height:6px;background:var(--panel2);border-radius:4px;overflow:hidden;margin-top:10px}
+  .progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+  .status-line{font-size:11px;color:var(--muted);margin-top:7px;min-height:15px}
+  #viewer{min-height:420px;display:flex;flex-direction:column;gap:12px}
+  .canvas{
+    flex:1;background:#07090b;border:1px solid var(--line);border-radius:9px;
+    display:flex;align-items:center;justify-content:center;min-height:340px;
+    position:relative;overflow:hidden;
+  }
+  .canvas img{max-width:100%;max-height:60vh;display:block;object-fit:contain}
+  .canvas .empty{color:var(--muted);font-size:13px;text-align:center;padding:30px}
+  .cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .cmp .cell{background:#07090b;border:1px solid var(--line);border-radius:8px;
+             aspect-ratio:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .cmp .cell img{max-width:100%;max-height:100%;object-fit:contain}
+  .cmp .cap{font-size:10px;color:var(--muted);text-align:center;margin-top:5px}
+  .wf{border:1px solid var(--line);border-radius:8px;padding:9px 10px;margin-bottom:8px;
+      background:var(--panel2)}
+  .wf .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .wf .name{font-size:12px;font-weight:600}
+  .wf .mode{font-size:10px;color:var(--accent);background:#0f2438;padding:2px 7px;border-radius:10px}
+  .wf .prompt{font-size:11px;color:var(--muted);margin-top:5px;display:-webkit-box;
+              -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .wf .acts{display:flex;gap:6px;margin-top:8px}
+  .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .gal .g{aspect-ratio:1;border-radius:7px;overflow:hidden;border:1px solid var(--line);
+          background:#000;cursor:pointer;position:relative}
+  .gal .g img{width:100%;height:100%;object-fit:cover;display:block}
+  .gal .g:hover{border-color:var(--accent)}
+  .hint{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.45}
+  .scroll{max-height:440px;overflow-y:auto;padding-right:4px}
+  .scroll::-webkit-scrollbar{width:8px}
+  .scroll::-webkit-scrollbar-thumb{background:#2a313a;border-radius:4px}
+  details{margin-top:12px}
+  summary{font-size:11px;color:var(--muted);cursor:pointer;letter-spacing:.3px}
+  .kv{font-size:11px;color:var(--muted)}
+  .kv b{color:var(--fg);font-weight:500}
+  .err{color:var(--err);font-size:12px;margin-top:8px;white-space:pre-wrap;
+       background:#2a1113;border:1px solid #5c1f22;border-radius:7px;padding:8px;
+       max-height:180px;overflow:auto}
+  @media(max-width:1180px){#layout{grid-template-columns:1fr 1fr}.col3{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Ideogram Studio</h1>
+  <span class="sub">Ideogram 4.6 dev · MLX 4-bit · local</span>
+  <span class="pill" id="model-pill">model: not loaded</span>
+  <span style="flex:1"></span>
+  <span class="pill" id="mem-pill">Apple Silicon · MLX</span>
+</header>
+
+<div id="layout">
+  <!-- ══════════ LEFT: controls ══════════ -->
+  <div class="card">
+    <h2>Mode</h2>
+    <div class="tabs" id="tabs"></div>
+
+    <label for="prompt">Prompt</label>
+    <textarea id="prompt" placeholder="Describe what to generate, or the edit to apply…"></textarea>
+
+    <div id="ref-block">
+      <label>Reference images <span style="color:#5a626c">(drag &amp; drop, order matters)</span></label>
+      <div class="drop" id="drop">Drop images here or click to choose<input type="file" id="ref-input" accept="image/*" multiple hidden></div>
+      <div class="thumbs" id="thumbs"></div>
+      <div class="hint" id="ref-hint"></div>
+    </div>
+
+    <div class="hint" style="margin-top:-2px">No inpaint on this checkpoint path — there is no mask input. Describe the change for the whole frame, or composite in post.</div>
+    <label for="preset">Aspect ratio</label>
+    <select id="preset">
+      <option value="1:1">1:1 — 1024 × 1024</option>
+      <option value="4:3">4:3 — 1088 × 832</option>
+      <option value="3:4">3:4 — 832 × 1088</option>
+      <option value="3:2">3:2 — 1184 × 768</option>
+      <option value="2:3">2:3 — 768 × 1184</option>
+      <option value="16:9">16:9 — 1280 × 720</option>
+      <option value="16:9-hi">16:9 hi — 1536 × 864</option>
+      <option value="9:16">9:16 — 736 × 1280</option>
+    </select>
+
+    <div class="row">
+      <div><label for="width">Width</label><input type="number" id="width" placeholder="1024" step="16"></div>
+      <div><label for="height">Height</label><input type="number" id="height" placeholder="1024" step="16"></div>
+    </div>
+
+    <div class="row">
+      <div><label for="steps">Steps</label><input type="number" id="steps" value="12" min="1" max="40"><div class="hint" style="margin-top:3px">10 = faster · 12 = default</div></div>
+      <div><label for="seed">Seed</label><input type="number" id="seed" value="42"></div>
+    </div>
+
+    <div id="snapback-wrap">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:400">
+        <input type="checkbox" id="snapback" checked style="width:auto"> Snapback to source <span style="color:#5a626c">(edit fidelity; off for heavy restaging)</span>
+      </label>
+    </div>
+
+    <label for="outres">Output size <span style="color:#5a626c">(fallback)</span></label>
+    <input type="number" id="outres" value="1024" step="64">
+
+    <label style="display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer">
+      <input type="checkbox" id="low-ram" style="width:auto"> Low RAM mode <span style="color:#5a626c">(if it runs out of memory)</span>
+    </label>
+
+
+    <div style="margin-top:14px">
+      <button class="btn" id="generate">Generate</button>
+      <div class="progress"><i id="bar"></i></div>
+      <div class="status-line" id="status-line">idle</div>
+      <div class="err" id="err" style="display:none"></div>
+    </div>
+
+    <details>
+      <summary>Save / load this as a workflow</summary>
+      <label for="wf-name">Workflow name</label>
+      <input type="text" id="wf-name" placeholder="e.g. photo-to-painterly">
+      <label for="wf-notes">Notes</label>
+      <input type="text" id="wf-notes" placeholder="what this workflow is good for">
+      <div style="margin-top:9px"><button class="btn ghost sm" id="save-wf" style="width:100%">Save current settings as workflow</button></div>
+      <div class="hint">Saved workflows capture mode, prompt, seed, steps, snapback and resolution. Loading one fills the form.</div>
+    </details>
+  </div>
+
+  <!-- ══════════ CENTER: viewer ══════════ -->
+  <div class="card" id="viewer">
+    <h2>Result</h2>
+    <div class="canvas" id="canvas">
+      <div class="empty">No image yet.<br>Pick a mode, write a prompt, and generate.</div>
+    </div>
+    <div id="cmp-wrap" style="display:none">
+      <div class="cmp">
+        <div><div class="cell" id="cell-src"></div><div class="cap">source</div></div>
+        <div><div class="cell" id="cell-out"></div><div class="cap">output</div></div>
+      </div>
+    </div>
+    <div id="meta" class="kv" style="margin-top:4px"></div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <a class="btn ghost sm" id="download" href="#" target="_blank" style="display:none;text-decoration:none">Download PNG</a>
+      <button class="btn ghost sm" id="use-as-ref" style="display:none">Use output as reference</button>
+      <button class="btn ghost sm" id="reuse-prompt" style="display:none">Reuse settings</button>
+    </div>
+  </div>
+
+  <!-- ══════════ RIGHT: workflows + gallery ══════════ -->
+  <div class="col3" style="display:flex;flex-direction:column;gap:14px">
+    <div class="card">
+      <h2>Saved workflows</h2>
+      <div id="wf-list" class="scroll"></div>
+    </div>
+    <div class="card">
+      <h2>Gallery</h2>
+      <div class="gal" id="gallery"></div>
+      <div class="hint" id="gal-hint">Generated images appear here.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const state = { mode:"t2i", presets:{}, refs:[], jobs:{}, polling:null, lastJob:null, workflows:[] };
+
+/* ─────────────────────────── modes ─────────────────────────── */
+const MODE_META = {
+  t2i:     { label:"Text → Image",      refs:false },
+  img2img: { label:"Image → Image",     refs:true  },
+  edit:    { label:"Reference edit",    refs:true  },
+};
+
+function buildTabs(){
+  $("#tabs").innerHTML = Object.entries(MODE_META)
+    .map(([k,v]) => `<div class="tab${k===state.mode?" active":""}" data-mode="${k}">${v.label}</div>`).join("");
+  document.querySelectorAll(".tab").forEach(t => t.onclick = () => { state.mode = t.dataset.mode; buildTabs(); syncMode(); });
+}
+
+function syncMode(){
+  const m = MODE_META[state.mode];
+  $("#ref-block").style.display = m.refs ? "" : "none";
+  $("#ref-hint").textContent = m.refs
+    ? (state.mode === "edit"
+        ? "First image is the edit source; extra images are additional references."
+        : "The image is the source. The prompt restyles or relights it.")
+    : "";
+}
+
+/* ─────────────────────────── dropzones ─────────────────────────── */
+function wireDrop(zoneId, inputId, onFiles){
+  const zone = $(zoneId), input = $(inputId);
+  zone.onclick = () => input.click();
+  input.onchange = () => { onFiles([...input.files]); input.value = ""; };
+  zone.ondragover = e => { e.preventDefault(); zone.classList.add("over"); };
+  zone.ondragleave = () => zone.classList.remove("over");
+  zone.ondrop = e => { e.preventDefault(); zone.classList.remove("over");
+                       onFiles([...e.dataTransfer.files]); };
+}
+
+function renderThumbs(){
+  $("#thumbs").innerHTML = state.refs.map((f,i) => `
+    <div class="thumb">
+      <img src="${f.dataUrl}" alt="">
+      <span class="badge">${i===0?"source":"ref "+(i+1)}</span>
+      <button class="x" data-i="${i}" title="remove">×</button>
+    </div>`).join("");
+  document.querySelectorAll("#thumbs .x").forEach(b => b.onclick = () => { state.refs.splice(+b.dataset.i,1); renderThumbs(); });
+}
+
+function readFiles(files, into){
+  files.filter(f => f.type.startsWith("image/")).forEach(f => {
+    const r = new FileReader();
+    r.onload = () => into.push({ file:f, dataUrl:r.result });
+    r.readAsDataURL(f);
+  });
+}
+
+wireDrop("#drop", "#ref-input", fs => { readFiles(fs, state.refs); renderThumbs(); });
+
+/* ─────────────────────────── generate ─────────────────────────── */
+function collect(){
+  return {
+    mode: state.mode,
+    prompt: $("#prompt").value,
+    seed: $("#seed").value || "42",
+    steps: $("#steps").value || "12",
+    snapback: $("#snapback").checked ? "1" : "0",
+    width: $("#width").value || "",
+    height: $("#height").value || "",
+    output_resolution: $("#outres").value || "1024",
+    low_ram: $("#low-ram").checked ? "1" : ""
+      };
+}
+
+async function generate(){
+  const fd = new FormData();
+  const c = collect();
+  for (const [k,v] of Object.entries(c)) if (v !== "" && v != null) fd.append(k, v);
+  state.refs.forEach(r => fd.append("images", r.file));
+
+  $("#generate").disabled = true;
+  $("#err").style.display = "none";
+  $("#bar").style.width = "3%";
+  $("#status-line").textContent = "queued…";
+
+  let res;
+  try {
+    res = await fetch("/api/generate", { method:"POST", body:fd });
+    if (!res.ok) { const t = await res.text(); throw new Error(t); }
+  } catch(e){ fail(e.message); return; }
+
+  const { job_id } = await res.json();
+  state.lastJob = job_id;
+  poll(job_id);
+}
+
+function fail(msg){
+  $("#generate").disabled = false;
+  const el = $("#err");
+  el.style.display = "";
+  el.textContent = msg;
+  $("#status-line").textContent = "failed";
+  $("#bar").style.width = "0";
+}
+
+function poll(id){
+  clearTimeout(state.polling);
+  const tick = async () => {
+    let j;
+    try { j = await (await fetch(`/api/jobs/${id}`)).json(); }
+    catch(e){ state.polling = setTimeout(() => tick(), 2000); return; }
+
+    if (j.error){ fail(j.error + (j.traceback ? "\n" + j.traceback.split("\n").slice(-4).join("\n") : "")); return; }
+
+    const pct = Math.round((j.progress||0)*100);
+    $("#bar").style.width = Math.max(3,pct) + "%";
+    const stepTxt = j.total_steps ? ` · step ${j.step}/${j.total_steps}` : "";
+    $("#status-line").textContent = `${j.phase}${stepTxt} · ${j.message||""}`;
+
+    if (j.state === "done"){
+      $("#generate").disabled = false;
+      showResult(j.result);
+      loadGallery();
+      return;
+    }
+    if (j.state === "error"){ fail(j.error || "generation failed"); return; }
+    state.polling = setTimeout(tick, 1200);
+  };
+  tick();
+}
+
+function showResult(r){
+  $("#cmp-wrap").style.display = "";
+  const out = $("#cell-out"); out.innerHTML = `<img src="/api/images/${r.image}">`;
+  const src = $("#cell-src");
+  const firstRef = state.refs[0];
+  src.innerHTML = firstRef ? `<img src="${firstRef.dataUrl}">` : `<div class="empty">no source</div>`;
+  $("#canvas").innerHTML = `<img src="/api/images/${r.image}">`;
+  $("#download").style.display = ""; $("#download").href = `/api/images/${r.image}`;
+  $("#use-as-ref").style.display = ""; $("#reuse-prompt").style.display = "";
+  $("#meta").innerHTML = `<b>${state.mode}</b> · seed ${$("#seed").value} · ${r.elapsed_sec}s · ${r.image}`;
+  $("#status-line").textContent = `done in ${r.elapsed_sec}s`;
+}
+
+/* ─────────────────────────── workflows ─────────────────────────── */
+async function loadWorkflows(){
+  const { workflows } = await (await fetch("/api/workflows")).json();
+  state.workflows = workflows;
+  const list = $("#wf-list");
+  if (!workflows.length){
+    list.innerHTML = `<div class="hint">No saved workflows yet. Tune the settings, name them, and save — they persist across restarts.</div>`;
+    return;
+  }
+  list.innerHTML = workflows.map(w => `
+    <div class="wf">
+      <div class="top"><span class="name">${esc(w.name)}</span><span class="mode">${esc(w.mode)}</span></div>
+      <div class="prompt">${esc(w.prompt || "(no prompt)")}</div>
+      ${w.notes ? `<div class="hint">${esc(w.notes)}</div>` : ""}
+      <div class="acts">
+        <button class="btn ghost sm" data-load="${w.id}">Load</button>
+        <button class="btn ghost sm" data-del="${w.id}">Delete</button>
+      </div>
+    </div>`).join("");
+  list.querySelectorAll("[data-load]").forEach(b => b.onclick = () => applyWorkflow(b.dataset.load));
+  list.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+    await fetch(`/api/workflows/${b.dataset.del}`, { method:"DELETE" }); loadWorkflows();
+  });
+}
+
+function applyWorkflow(id){
+  const w = state.workflows.find(x => x.id === id);
+  if (!w) return;
+  state.mode = w.mode; buildTabs(); syncMode();
+  $("#prompt").value = w.prompt || "";
+  $("#seed").value = w.seed ?? 42;
+  $("#steps").value = w.steps ?? 12;
+  $("#snapback").checked = w.snapback !== false;
+  $("#outres").value = w.output_resolution ?? 1024;
+  if (w.preset && state.presets[w.preset]){
+    const [wd,ht] = state.presets[w.preset];
+    $("#preset").value = w.preset; $("#width").value = wd; $("#height").value = ht;
+  } else if (w.width && w.height){
+    $("#width").value = w.width; $("#height").value = w.height;
+  }
+  $("#status-line").textContent = `loaded workflow “${w.name}”`;
+}
+
+async function saveWorkflow(){
+  const name = $("#wf-name").value.trim();
+  if (!name){ $("#status-line").textContent = "give the workflow a name first"; return; }
+  const c = collect();
+  const p = $("#preset").value;
+  await fetch("/api/workflows", { method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({ name, notes:$("#wf-notes").value.trim(), preset:p, ...c }) });
+  $("#wf-name").value = ""; $("#wf-notes").value = "";
+  $("#status-line").textContent = `saved workflow “${name}”`;
+  loadWorkflows();
+}
+
+/* ─────────────────────────── gallery ─────────────────────────── */
+async function loadGallery(){
+  const { images } = await (await fetch("/api/images")).json();
+  $("#gallery").innerHTML = images.slice(0,12).map(i =>
+    `<div class="g" data-n="${i.name}" title="${esc(i.meta?.prompt||"")}"><img src="/api/images/${i.name}"></div>`).join("");
+  $("#gal-hint").textContent = images.length ? `${images.length} image(s) in outputs/` : "Generated images appear here.";
+  document.querySelectorAll("#gallery .g").forEach(g => g.onclick = () => {
+    $("#canvas").innerHTML = `<img src="/api/images/${g.dataset.n}">`;
+    const m = images.find(i => i.name === g.dataset.n)?.meta || {};
+    $("#meta").innerHTML = `<b>${m.mode||""}</b> · seed ${m.seed??""} · ${m.elapsed_sec??""}s · ${esc(m.prompt||"")}`;
+    $("#download").style.display=""; $("#download").href = `/api/images/${g.dataset.n}`;
+  });
+}
+
+/* ─────────────────────────── misc ─────────────────────────── */
+function esc(s){ return String(s??"").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+$("#preset").onchange = () => {
+  const p = state.presets[$("#preset").value];
+  if (p){ $("#width").value = p[0]; $("#height").value = p[1]; }
+};
+$("#generate").onclick = generate;
+$("#save-wf").onclick = saveWorkflow;
+$("#use-as-ref").onclick = () => {
+  const img = $("#canvas img"); if (!img) return;
+  const parts = img.src.split("/"); const name = parts[parts.length-1];
+  fetch(`/api/images/${name}`).then(r => r.blob()).then(b => {
+    const f = new File([b], name, { type:"image/png" });
+    readFiles([f], state.refs); renderThumbs();
+    $("#status-line").textContent = "output added as reference";
+  });
+};
+$("#reuse-prompt").onclick = () => { $("#prompt").focus(); };
+
+async function refreshStatus(){
+  const s = await (await fetch("/api/status")).json();
+  state.presets = s.presets || {};
+  const pill = $("#model-pill");
+  pill.textContent = s.loaded ? `model: ${s.loaded_variant} ready` : "model: not loaded (loads on first generate)";
+  pill.className = "pill" + (s.loaded ? " on" : "");
+}
+
+$("#prompt").addEventListener("keydown", e => { if ((e.metaKey||e.ctrlKey) && e.key === "Enter") generate(); });
+
+buildTabs(); syncMode(); renderThumbs();
+refreshStatus(); loadWorkflows(); loadGallery();
+setInterval(refreshStatus, 15000);
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "Sketch to photorealistic",
+  "mode": "edit",
+  "prompt": "Create a photorealistic photograph of the subject in the input sketch, keeping its structure, proportions and pose. Natural materials, real-world lighting, shallow depth of field.",
+  "seed": 20261009,
+  "steps": 12,
+  "snapback": true,
+  "output_resolution": 1024,
+  "preset": "1:1",
+  "notes": "The model card's headline edit: sketch in, photo out. Reference order: the sketch is the only image. Keep snapback on so the sketch's structure survives."
+}

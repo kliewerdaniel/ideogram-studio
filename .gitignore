@@ -1,0 +1,28 @@
+# ── Python ───────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# ── Model weights (~9.7 GB) ────────────────────────────────────────────────
+# Fetched on demand by scripts/fetch_weights.sh — never committed.
+# The weights are governed by the Ideogram 4.6 Non-Commercial Model Agreement
+# (non-commercial; commercial under the revenue threshold). See NOTICE.
+# NOTE: narrow to the weights dir — a blanket `models/` would also ignore the
+# vendored mflux source's own mflux/models/ tree under packaging/.
+models/ideogram-4.6-dev-mlx-4bit/
+
+# ── Runtime data ──────────────────────────────────────────────────────────
+outputs/
+uploads/
+
+# ── OS / editor ───────────────────────────────────────────────────────────
+.DS_Store
+*.log
+.idea/
+.vscode/
+
+# Virtualenvs (both the DB build and the felix-ab venv)
+.venv-db/
+test-assets/

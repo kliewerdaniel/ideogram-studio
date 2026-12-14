@@ -1,0 +1,19 @@
+{
+  "mode": "t2i",
+  "prompt": "vertical 9:16 cinematic film still, 35mm: a quiet home office at night from a side angle: NO person, NO human figure, NO silhouette of a person, NO body parts anywhere in the frame. a desk lamp pool of warm light over a closed notebook and a pen, a dark monitor at the frame edge showing ONLY large soft abstract color blocks; enough ambient light that every object's silhouette is discernible, the room dim but never pure black, NO readable text anywhere: no letters, no numbers, no logos, no signage; heavy film grain, desaturated midnight palette, static composition",
+  "negative_prompt": null,
+  "seed": 9711,
+  "steps": 8,
+  "guidance": 1.0,
+  "width": 864,
+  "height": 1536,
+  "output_resolution": 1024,
+  "strength": null,
+  "image_paths": [],
+  "mask_path": null,
+  "auto_mask": null,
+  "variant": "t2i",
+  "model": "mflux-community/qwen-image-2-1-turbo-mflux-q8",
+  "elapsed_sec": 147.95,
+  "blog_file": "home-office-9x16.png"
+}

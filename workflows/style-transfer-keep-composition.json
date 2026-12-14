@@ -1,0 +1,11 @@
+{
+  "name": "Style transfer (keep composition)",
+  "mode": "edit",
+  "prompt": "Repaint this image in the style of a hand-drawn watercolor illustration with visible paper texture and soft ink outlines. Keep the subject, pose and composition exactly as in the reference. Warm paper-white background, no frame, no border.",
+  "seed": 7,
+  "steps": 12,
+  "snapback": true,
+  "output_resolution": 1024,
+  "preset": "1:1",
+  "notes": "Style swap that preserves framing. Snapback on holds the composition; for a heavier restage turn snapback off."
+}

@@ -1,0 +1,16 @@
+{
+  "mode": "t2i",
+  "prompt": "a small ceramic fox sitting on a wooden table, soft window light, plain warm background",
+  "seed": 42,
+  "steps": 10,
+  "width": 512,
+  "height": 512,
+  "output_resolution": 1024,
+  "image_paths": [],
+  "variant": "ideogram46_vendored",
+  "model": "Ouinche/Ideogram-4.6-dev-MLX-4bit",
+  "base_model": "ideogram-ai/Ideogram-4.6-dev",
+  "elapsed_sec": 31.78,
+  "note": "guidance-free: no CFG/negative prompt/strength on this path",
+  "blog_file": "fox-t2i.png"
+}

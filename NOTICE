@@ -1,0 +1,50 @@
+Ideogram Studio — Third-Party Notices
+=====================================
+
+This repository contains NO model weights. To run the studio you download them
+separately (see scripts/fetch_weights.sh). Those weights carry their own license.
+
+
+Model weights
+-------------
+
+  Ouinche/Ideogram-4.6-dev-MLX-4bit
+    Independent MLX 4-bit conversion of ideogram-ai/Ideogram-4.6-dev
+    https://huggingface.co/Ouinche/Ideogram-4.6-dev-MLX-4bit
+
+  Original checkpoint: ideogram-ai/Ideogram-4.6-dev
+    https://huggingface.co/ideogram-ai/Ideogram-4.6-dev
+
+  Governed by the Ideogram 4.6 Non-Commercial Model Agreement
+  https://huggingface.co/Ouinche/Ideogram-4.6-dev-MLX-4bit/tree/main/LICENSE-IDEOGRAM-4-6-NON-COMMERCIAL
+  (upstream: https://github.com/ideogram-oss/ideogram4.6/blob/main/model_licenses/LICENSE-IDEOGRAM-4-6-NON-COMMERCIAL)
+
+  The agreement permits non-commercial use, and commercial use under its revenue
+  threshold (under US$1M annual revenue including affiliates). Offering the model
+  as an API or hosting service requires a separate agreement. Read it before using,
+  copying, redistributing, or building on this repository.
+
+  This conversion is not an official Ideogram release, is not affiliated with
+  Ideogram, and is not parity-validated.
+
+
+Runtime
+-------
+
+  mflux (ideogram-4.6 branch, felix-ab/mflux)
+    https://github.com/felix-ab/mflux
+    Apache-2.0
+
+  mflux upstream (mflux-community/mflux)
+    https://github.com/mflux-community/mflux
+    Apache-2.0
+
+  Pillow, FastAPI, Uvicorn, python-multipart, transformers, mlx, huggingface_hub
+    Respective licenses; see each project.
+
+
+Code
+----
+
+  Copyright (c) 2026 Daniel Kliewer
+  MIT License (see LICENSE)
